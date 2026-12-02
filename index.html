@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2b1b12" />
+  <title>G1107 – Chronicle Theodolite</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Decorative outer manuscript frame -->
+    <div class="manuscript-vignette" aria-hidden="true"></div>
+
+    <!-- MAIN MENU SCREEN -->
+    <section id="screen-menu" class="screen active" aria-label="Main Menu">
+      <canvas id="menu-bg-canvas" aria-hidden="true"></canvas>
+      <div class="parchment-card menu-card">
+        <div class="ornament-corner tl"></div>
+        <div class="ornament-corner tr"></div>
+        <div class="ornament-corner bl"></div>
+        <div class="ornament-corner br"></div>
+
+        <div class="codex-seal-header">
+          <span class="codex-tag">CODEX MECHANICUS • FOLIO G1107</span>
+        </div>
+
+        <h1 class="game-title">
+          <span class="dropcap">C</span>HRONICLE
+          <span class="title-sub">THEODOLITE</span>
+        </h1>
+        <p class="subtitle-quote">“Measure the abyss with brass &amp; light; beware the third turn of the gears.”</p>
+
+        <nav class="menu-actions" aria-label="Main Navigation">
+          <button id="btn-start-journey" class="btn btn-primary btn-seal">
+            <span class="btn-icon">☀</span> Start Journey
+          </button>
+          <button id="btn-continue-journey" class="btn btn-secondary" disabled>
+            <span class="btn-icon">❧</span> Continue Journey
+          </button>
+          <button id="btn-level-select" class="btn btn-secondary">
+            <span class="btn-icon">❖</span> Level Selection
+          </button>
+          <div class="menu-row-2">
+            <button id="btn-how-to-play" class="btn btn-tertiary">How to Play</button>
+            <button id="btn-settings" class="btn btn-tertiary">Settings</button>
+          </div>
+          <button id="btn-credits" class="btn btn-ghost">Credits &amp; Codex Notes</button>
+        </nav>
+
+        <div class="menu-footer-stats" id="menu-progress-summary">
+          Progress: 0 / 15 Folios Completed
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECTION SCREEN -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <div class="parchment-card modal-card wide-card">
+        <div class="screen-header">
+          <button class="btn-back" data-nav="menu" aria-label="Back to Main Menu">← Return</button>
+          <h2>Manuscript Folios</h2>
+          <span class="header-badge" id="levels-total-stars">★ 0 / 45</span>
+        </div>
+        <div id="level-grid" class="level-grid" role="list"></div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY SCREEN -->
+    <section id="screen-howto" class="screen" aria-label="How to Play">
+      <div class="parchment-card modal-card">
+        <div class="screen-header">
+          <button class="btn-back" data-nav="menu">← Return</button>
+          <h2>Treatise on Surveying</h2>
+          <span class="header-badge">FOLIO I</span>
+        </div>
+        <div class="scroll-body treatise-body">
+          <div class="treatise-block">
+            <h3>1. The Parchment-Seal Theodolite</h3>
+            <p>Drag anywhere on the surveying dial or canvas to rotate the brass transit scope. Use the <strong>− / +</strong> fine Vernier buttons for exact alignment. Tap <strong>Activate</strong> to fire the golden sight beam.</p>
+          </div>
+          <div class="treatise-block">
+            <h3>2. Golden Laser Viaducts</h3>
+            <p>Aim directly at a glowing <strong>Bridge Socket</strong> across a chasm without hitting stone obstructions. Activating constructs a permanent Golden Laser Viaduct that carries resource crates and rolling seals.</p>
+          </div>
+          <div class="treatise-block">
+            <h3>3. Every Third Activation Reverses Conveyors</h3>
+            <p class="highlight-rule">Every <strong>3rd valid Theodolite activation</strong> automatically reverses the direction of all adjacent mechanical conveyors! Watch the <code>ACTIVATIONS: X / 3</code> indicator carefully before firing.</p>
+          </div>
+          <div class="treatise-block">
+            <h3>4. Chronicle Seals &amp; Resources</h3>
+            <p>Each viaduct consumes <strong>Golden Seals</strong>, <strong>Parchment Energy</strong>, <strong>Brass</strong>, <strong>Material</strong>, and <strong>Ink</strong>. Aim at engraved <strong>Chronicle Seals</strong> to pulse the gear cycle for minimal Parchment Energy without spending bridge materials.</p>
+          </div>
+          <div class="treatise-block">
+            <h3>5. Fading Marginalia Ink</h3>
+            <p>Ancient ink zones fade over time. If a zone reaches 0%, its sockets lock until restored. Tap <strong>Restore Ink</strong> (or tap the fading zone directly) to spend Ink Reserves and preserve the manuscript.</p>
+          </div>
+          <div class="treatise-block">
+            <h3>6. Touch &amp; Viewport Controls</h3>
+            <p>Drag near the theodolite to aim. Drag empty parchment (or use two fingers) to pan; pinch or use the <strong>+/−</strong> lens buttons to zoom.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS SCREEN -->
+    <section id="screen-settings" class="screen" aria-label="Settings">
+      <div class="parchment-card modal-card">
+        <div class="screen-header">
+          <button class="btn-back" data-nav="menu" id="btn-settings-back">← Return</button>
+          <h2>Astrolabe Settings</h2>
+          <span class="header-badge">CONFIG</span>
+        </div>
+        <div class="scroll-body settings-body">
+          <div class="setting-row">
+            <label for="opt-sfx-vol">Mechanical &amp; Chime SFX Volume</label>
+            <input id="opt-sfx-vol" type="range" min="0" max="100" value="75" />
+            <span id="val-sfx-vol" class="range-val">75%</span>
+          </div>
+          <div class="setting-row">
+            <label for="opt-music-vol">Manuscript Ambience Volume</label>
+            <input id="opt-music-vol" type="range" min="0" max="100" value="40" />
+            <span id="val-music-vol" class="range-val">40%</span>
+          </div>
+          <div class="setting-row toggle-row">
+            <label for="opt-mute">Mute All Audio</label>
+            <input id="opt-mute" type="checkbox" />
+          </div>
+          <div class="setting-row toggle-row">
+            <label for="opt-hints">Show Sight Angle &amp; Alignment Guides</label>
+            <input id="opt-hints" type="checkbox" checked />
+          </div>
+          <div class="setting-row toggle-row">
+            <label for="opt-landscape-tip">Show Landscape Tip on Complex Folios</label>
+            <input id="opt-landscape-tip" type="checkbox" checked />
+          </div>
+          <div class="setting-divider"></div>
+          <div class="setting-danger-zone">
+            <button id="btn-reset-save" class="btn btn-danger">Erase All Codex Progress</button>
+            <span id="reset-confirm-msg" class="muted-note"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDITS SCREEN -->
+    <section id="screen-credits" class="screen" aria-label="Credits">
+      <div class="parchment-card modal-card">
+        <div class="screen-header">
+          <button class="btn-back" data-nav="menu">← Return</button>
+          <h2>Codex Colophon</h2>
+          <span class="header-badge">G1107</span>
+        </div>
+        <div class="scroll-body treatise-body">
+          <div class="treatise-block">
+            <h3>G1107 – Chronicle Theodolite</h3>
+            <p>An illuminated medieval surveying &amp; resource-logistics puzzle game crafted for mobile touchscreens and desktop browsers.</p>
+          </div>
+          <div class="treatise-block">
+            <h3>Craft &amp; Engineering</h3>
+            <p><strong>Engine:</strong> HTML5 2D Canvas, ES6+ Modular Architecture, Pointer Events API, Procedural Web Audio Synthesis, LocalStorage Persistence.</p>
+            <p><strong>Art Direction:</strong> Hand-crafted procedural parchment grain, gold-leaf filigree, brass horological gearwork, and dynamic marginalia ink rendering.</p>
+          </div>
+          <div class="treatise-block">
+            <h3>Archivist Note</h3>
+            <p>All 15 Manuscript Folios are deterministic puzzles. Every bridge, conveyor reversal, and ink restoration has a verified engineering solution.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen game-screen" aria-label="Game Viewport">
+      <!-- Top Medieval HUD -->
+      <header class="game-hud-top">
+        <div class="hud-left">
+          <button id="btn-pause" class="hud-icon-btn" aria-label="Pause Game" title="Pause">❚❚</button>
+          <div class="hud-level-pill">
+            <span id="hud-level-num" class="hud-level-tag">FOLIO I</span>
+            <span id="hud-level-name" class="hud-level-title">The First Sighting</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="activation-widget" id="hud-activation-widget">
+            <div class="act-count-row">
+              <span class="act-label">ACTIVATIONS:</span>
+              <span id="hud-act-count" class="act-value">0 / 3</span>
+              <div class="act-pips" id="hud-act-pips" aria-hidden="true">
+                <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+              </div>
+            </div>
+            <div id="hud-next-act-banner" class="act-next-banner">
+              CONVEYORS: <span id="hud-conv-dir">FORWARD ▶</span>
+            </div>
+          </div>
+          <div class="hud-ink-pill" id="hud-ink-pill" style="display:none;">
+            <span class="ink-label">INK</span>
+            <div class="ink-bar-track"><div id="hud-ink-bar" class="ink-bar-fill"></div></div>
+            <span id="hud-ink-pct" class="ink-pct">100%</span>
+          </div>
+          <div class="hud-timer-pill" id="hud-timer-pill" style="display:none;">
+            ⏳ <span id="hud-timer-val">01:30</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="resource-strip" id="hud-resources" aria-label="Resources">
+            <span class="res-pill" title="Golden Seals"><i class="res-dot gold"></i><b id="res-seals">0</b><small>Seals</small></span>
+            <span class="res-pill" title="Parchment Energy"><i class="res-dot amber"></i><b id="res-energy">0</b><small>Energy</small></span>
+            <span class="res-pill" title="Brass Components"><i class="res-dot brass"></i><b id="res-brass">0</b><small>Brass</small></span>
+            <span class="res-pill" title="Construction Material"><i class="res-dot stone"></i><b id="res-material">0</b><small>Mat</small></span>
+            <span class="res-pill" title="Ink Reserves"><i class="res-dot ink"></i><b id="res-ink">0</b><small>Ink</small></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Objective & Feedback Strip -->
+      <div class="hud-objective-bar">
+        <div class="obj-text">
+          <span class="obj-badge">OBJECTIVE</span>
+          <span id="hud-objective">Align the theodolite and construct the viaduct.</span>
+        </div>
+        <div class="obj-progress" id="hud-progress">0 / 1</div>
+      </div>
+
+      <!-- Optional Landscape Recommendation Banner -->
+      <div id="landscape-tip-banner" class="landscape-tip" style="display:none;">
+        <span>↻ Rotate to landscape for wider manuscript view</span>
+        <button id="btn-dismiss-landscape" aria-label="Dismiss tip">✕</button>
+      </div>
+
+      <!-- Canvas Area -->
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Floating Canvas Toast Feedback -->
+        <div id="game-toast" class="game-toast" aria-live="polite"></div>
+
+        <!-- Zoom / Pan Quick Controls (helpful on mobile & desktop) -->
+        <div class="viewport-tools">
+          <button id="btn-zoom-in" class="vp-btn" title="Zoom In" aria-label="Zoom In">+</button>
+          <button id="btn-zoom-out" class="vp-btn" title="Zoom Out" aria-label="Zoom Out">−</button>
+          <button id="btn-zoom-reset" class="vp-btn" title="Fit View" aria-label="Fit View">⌖</button>
+        </div>
+      </div>
+
+      <!-- Bottom Thumb-Friendly Control Deck -->
+      <footer class="game-hud-bottom">
+        <div class="controls-left">
+          <div id="theodolite-switcher" class="theo-switcher" style="display:none;">
+            <button id="btn-prev-theo" class="ctrl-btn small" aria-label="Previous Theodolite">◀</button>
+            <span id="hud-theo-name" class="theo-name">Instrument I</span>
+            <button id="btn-next-theo" class="ctrl-btn small" aria-label="Next Theodolite">▶</button>
+          </div>
+          <div class="aim-readout-box">
+            <span class="aim-lbl">SIGHT ANGLE</span>
+            <span id="hud-aim-angle" class="aim-deg">0.0°</span>
+            <span id="hud-target-status" class="aim-status neutral">Searching…</span>
+          </div>
+        </div>
+
+        <div class="controls-center">
+          <div class="vernier-group" aria-label="Fine Angle Adjustment">
+            <button id="btn-aim-ccw-big" class="ctrl-btn" title="Rotate Counter-Clockwise 5°">↺5°</button>
+            <button id="btn-aim-ccw" class="ctrl-btn" title="Rotate Counter-Clockwise 0.5°">−0.5°</button>
+            <button id="btn-aim-cw" class="ctrl-btn" title="Rotate Clockwise 0.5°">+0.5°</button>
+            <button id="btn-aim-cw-big" class="ctrl-btn" title="Rotate Clockwise 5°">↻5°</button>
+          </div>
+        </div>
+
+        <div class="controls-right">
+          <button id="btn-restore-ink" class="ctrl-btn ink-btn" style="display:none;" title="Restore Fading Ink (2 Ink)">
+            ✒ Restore Ink
+          </button>
+          <button id="btn-restart-quick" class="ctrl-btn" title="Restart Level">↻ Reset</button>
+          <button id="btn-activate-theo" class="btn-activate">
+            <span class="act-btn-title">ACTIVATE</span>
+            <span id="btn-activate-cost" class="act-btn-sub">Sight Beam</span>
+          </button>
+        </div>
+      </footer>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="overlay-pause" class="overlay" style="display:none;">
+        <div class="parchment-card overlay-card">
+          <h2>Surveying Paused</h2>
+          <p class="muted-note" id="pause-level-subtitle"></p>
+          <div class="overlay-actions">
+            <button id="btn-resume" class="btn btn-primary">Resume Surveying</button>
+            <button id="btn-pause-restart" class="btn btn-secondary">Restart Folio</button>
+            <button id="btn-pause-settings" class="btn btn-tertiary">Settings</button>
+            <button id="btn-pause-levels" class="btn btn-tertiary">Level Selection</button>
+            <button id="btn-pause-menu" class="btn btn-ghost">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL COMPLETED OVERLAY -->
+      <div id="overlay-win" class="overlay" style="display:none;">
+        <div class="parchment-card overlay-card">
+          <div class="win-seal">★ FOLIO COMPLETED ★</div>
+          <h2 id="win-title">Engineering Mastery</h2>
+          <div class="win-stars" id="win-stars">★★★</div>
+          <div class="score-breakdown" id="win-breakdown"></div>
+          <div class="overlay-actions">
+            <button id="btn-next-level" class="btn btn-primary">Next Folio →</button>
+            <button id="btn-win-replay" class="btn btn-secondary">Replay Folio</button>
+            <button id="btn-win-levels" class="btn btn-tertiary">Level Selection</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME OVER OVERLAY -->
+      <div id="overlay-lose" class="overlay" style="display:none;">
+        <div class="parchment-card overlay-card">
+          <div class="lose-seal">✖ SURVEY FAILED</div>
+          <h2 id="lose-title">Construction Halted</h2>
+          <p id="lose-reason" class="lose-reason">Resources exhausted before completing the viaduct.</p>
+          <div class="overlay-actions">
+            <button id="btn-lose-retry" class="btn btn-primary">Retry Folio</button>
+            <button id="btn-lose-levels" class="btn btn-secondary">Level Selection</button>
+            <button id="btn-lose-menu" class="btn btn-ghost">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Parchment Page-Turn Transition Curtain -->
+    <div id="page-transition" class="page-transition" aria-hidden="true"></div>
+  </div>
+
+  <!-- Ordered Scripts (works both via HTTP server and direct file://) -->
+  <script src="save.js"></script>
+  <script src="audio.js"></script>
+  <script src="resources.js"></script>
+  <script src="theodolite.js"></script>
+  <script src="laser.js"></script>
+  <script src="conveyor.js"></script>
+  <script src="puzzle.js"></script>
+  <script src="levels.js"></script>
+  <script src="ui.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
